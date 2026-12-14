@@ -1,0 +1,36 @@
+name: little-days
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: days
+      POSTGRES_USER: days
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U days -d days"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    restart: unless-stopped
+  api:
+    build: {context: ., target: backend}
+    environment:
+      DATABASE_URL: postgresql://days:${POSTGRES_PASSWORD}@db:5432/days
+      AMAP_KEY: ${AMAP_KEY:-}
+      AMAP_SECURITY_CODE: ${AMAP_SECURITY_CODE:-}
+      SECURE_COOKIE: ${SECURE_COOKIE:-false}
+    depends_on:
+      db: {condition: service_healthy}
+    volumes:
+      - photos:/app/data
+    restart: unless-stopped
+  web:
+    build: {context: ., target: frontend}
+    ports: ["127.0.0.1:8080:80"]
+    depends_on: [api]
+    restart: unless-stopped
+volumes:
+  pg:
+  photos:

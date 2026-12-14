@@ -1,0 +1,41 @@
+{
+  "name": "little-days",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/index.ts",
+    "check:server": "tsc -p server/tsconfig.json",
+    "dev:server": "node --watch --env-file-if-exists=.env server/index.ts",
+    "build": "npm run check:server && vue-tsc --noEmit && vite build web",
+    "test": "npm run check:server && node --test tests/*.test.js",
+    "dev": "vite web",
+    "admin": "node --env-file-if-exists=.env server/admin.ts"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.3.0",
+    "ant-design-vue": "^4.0.0",
+    "axios": "^1.0.0",
+    "bcryptjs": "^3.0.0",
+    "express": "^5.0.0",
+    "express-rate-limit": "^8.0.0",
+    "helmet": "^8.0.0",
+    "lucide-vue-next": "^0.468.0",
+    "pg": "^8.0.0",
+    "pinia": "^3.0.0",
+    "prettier": "^3.10.3",
+    "sharp": "^0.34.5",
+    "vue": "^3.0.0",
+    "vue-router": "^4.0.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "@vitejs/plugin-vue": "^5.2.0",
+    "playwright": "^1.52.0",
+    "typescript": "~5.8.3",
+    "vite": "^6.3.0",
+    "vue-tsc": "^3.0.0"
+  }
+}
