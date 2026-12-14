@@ -35,7 +35,9 @@ vi .env
 bash deploy.sh
 ```
 
---init 只准备配置并检查 Compose，自动生成数据库密码。默认配置可直接运行 bash deploy.sh。填写服务器上的 /opt/little-days/.env，保留 POSTGRES_PASSWORD，按需填写 AMAP_KEY、AMAP_SECURITY_CODE。HTTPS 站点设置 SECURE_COOKIE=true，使用宿主机反向代理转发到 http://127.0.0.1:8080，上传请求上限至少 24 MB。首次部署会显示 admin 的随机密码，请及时保存。重置密码可执行 `docker compose exec api node server/admin.ts --reset`。本地账户不会同步。
+--init 只准备配置并检查 Compose，自动生成数据库密码。默认配置可直接运行 bash deploy.sh。填写服务器上的 /opt/little-days/.env，保留 POSTGRES_PASSWORD，按需填写 AMAP_KEY、AMAP_SECURITY_CODE。HTTPS 站点设置 SECURE_COOKIE=true，使用宿主机反向代理转发到 http://127.0.0.1:8088，上传请求上限至少 24 MB。首次部署会显示 admin 的随机密码，请及时保存。重置密码可执行 `docker compose exec api node server/admin.ts --reset`。本地账户不会同步。
+
+Docker 网页端口默认 8088。可在服务器 .env 设置 WEB_PORT，执行 `docker compose up -d --no-deps web` 后同步修改宿主机反向代理目标。无需对公网开放该端口。
 
 更新时将新版包覆盖解压至原目录，保留 .env 和 backups，然后执行 `bash update.sh`。仅修改 .env 后也可执行此命令。脚本使用当前目录的代码，不自动拉取远端。构建成功后暂停 API，备份数据库和照片，再启动服务。backups 下含 complete 标记的目录包含 days.dump 和 photos.tar。备份失败时尝试恢复原 API 并终止更新。新版本启动失败不会自动回滚。请定期将备份和 .env 分别安全保存到异地，并检查磁盘空间。不要对有数据的部署执行 down -v。
 

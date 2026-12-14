@@ -12,7 +12,7 @@ case "$mode" in
 esac
 docker compose version >/dev/null || fail "请安装 Docker Compose v2"
 docker info >/dev/null || fail "请检查 Docker 服务与当前用户权限"
-unset POSTGRES_PASSWORD AMAP_KEY AMAP_SECURITY_CODE SECURE_COOKIE
+unset POSTGRES_PASSWORD AMAP_KEY AMAP_SECURITY_CODE SECURE_COOKIE WEB_PORT
 
 if [[ ! -f .env ]] || grep -Eq '^POSTGRES_PASSWORD=[[:space:]]*$' .env; then
   [[ $mode != --update ]] || fail "更新需要原服务器 .env，请恢复原文件"
@@ -60,13 +60,16 @@ fi
 compose up -d db api
 # 重建前端以刷新 Nginx 缓存的 API 容器地址。
 compose up -d --no-deps --force-recreate web
+address=$(compose port web 80)
+[[ $address =~ ^127\.0\.0\.1:[0-9]+$ ]] || fail "无法确认网页端口，请检查 docker compose ps"
+base_url="http://$address"
 for attempt in {1..60}; do
-  if curl -fsS --max-time 3 http://127.0.0.1:8080/ >/dev/null 2>&1 &&
-     [[ $(curl -s --max-time 3 -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/api/me) == 401 ]]; then
+  if curl -fsS --max-time 3 "$base_url/" >/dev/null 2>&1 &&
+     [[ $(curl -s --max-time 3 -o /dev/null -w '%{http_code}' "$base_url/api/me") == 401 ]]; then
     if [[ $mode == deploy ]]; then
       compose exec -T api node server/admin.ts
     fi
-    echo "小日子已就绪。反向代理目标 http://127.0.0.1:8080"
+    echo "小日子已就绪。反向代理目标 $base_url"
     exit 0
   fi
   sleep 2
