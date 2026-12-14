@@ -5,3 +5,6 @@ node_modules
 web/dist
 tests
 *.log
+backups
+.env.*
+*.tar.gz
