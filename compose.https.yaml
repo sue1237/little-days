@@ -1,0 +1,13 @@
+name: little-days-https
+services:
+  gateway:
+    image: caddy:2.11-alpine
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - config:/config
+volumes:
+  certificates:
+  config:

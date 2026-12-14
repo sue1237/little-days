@@ -1,0 +1,18 @@
+{
+	admin off
+	default_sni 139.224.104.168
+	servers {
+		protocols h1 h2
+	}
+}
+
+https://139.224.104.168:8088 {
+	tls {
+		issuer acme {
+			ca https://acme-v02.api.letsencrypt.org/directory
+			profile shortlived
+			disable_tlsalpn_challenge
+		}
+	}
+	reverse_proxy 127.0.0.1:18088
+}

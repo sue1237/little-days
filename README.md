@@ -27,6 +27,14 @@ npm start
 
 ## Linux 与 Docker Compose
 
+### 阿里云公网 IP 入口
+
+专用入口为 https://139.224.104.168:8088/ 。确认此 IP 指向当前 Linux 服务器，公网 TCP 80 可用于证书验证且没有其他服务占用。TCP 8088 用于 HTTPS，按需限制来源。无需开放 18088、3000、5432。中国内地服务器上线前请向阿里云确认备案及接入要求。
+
+在项目根目录执行 `bash https.sh`。脚本优先复用已有镜像，设置 WEB_PORT=18088 和 SECURE_COOKIE=true，并通过独立 Caddy 容器代理到本机。80 端口需要保留用于续期。证书保存在独立卷中。请勿执行 down -v。检查网关日志可用 `docker compose -p little-days-https -f compose.https.yaml logs --tail=50 gateway`。日常更新应用仍使用 bash update.sh。已有网站占用 80 时，先保留该网站，另行配置证书验证。
+
+### 通用部署
+
 服务器需要 Bash、Docker Engine、Compose v2、openssl、curl 和 tar。把部署包解压到 /opt/little-days，在该目录执行以下命令。
 
 ```sh
