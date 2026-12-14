@@ -49,7 +49,9 @@ if [[ $mode == --update ]]; then
   compose stop api
   compose exec -T db pg_dump -U days -d days -Fc > "$backup/days.dump"
   compose exec -T db pg_restore -l < "$backup/days.dump" >/dev/null
-  compose cp api:/app/data/. - > "$backup/photos.tar"
+  container=$(compose ps -aq api)
+  [[ -n $container ]] || fail "找不到用于备份的 API 容器"
+  docker cp "$container:/app/data/." - > "$backup/photos.tar"
   tar -tf "$backup/photos.tar" >/dev/null
   touch "$backup/complete"
   compose start api

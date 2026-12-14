@@ -27,16 +27,17 @@ npm start
 
 ## Linux 与 Docker Compose
 
-安装 Docker Engine 和 Compose v2，复制 .env.example 到 .env，设置 POSTGRES_PASSWORD 为随机长字母数字串。首次运行以下命令。
+服务器需要 Bash、Docker Engine、Compose v2、openssl、curl 和 tar。把部署包解压到 /opt/little-days，在该目录执行以下命令。
 
 ```sh
-docker compose config -q
-docker compose up -d --build
-docker compose exec api node server/admin.ts
-docker compose logs --tail=80 api
+bash deploy.sh --init
+vi .env
+bash deploy.sh
 ```
 
-本机访问 http://127.0.0.1:8080 。外网使用反向代理转发至该地址，启用 HTTPS，上传请求上限至少 24 MB，并设置 SECURE_COOKIE=true 后执行 `docker compose up -d`。重置密码可执行 `docker compose exec api node server/admin.ts --reset`。Compose 使用独立数据库和随机管理员密码，本地账户不会同步。前端由 Nginx 服务，API 与数据库只在内部网络通信。数据卷 pg 和 photos 需要配套备份。定期使用 pg_dump 备份 days 库，同时备份照片卷。不要对有数据的部署执行 down -v。更新后执行 `docker compose up -d --build`。
+--init 只准备配置并检查 Compose，自动生成数据库密码。默认配置可直接运行 bash deploy.sh。填写服务器上的 /opt/little-days/.env，保留 POSTGRES_PASSWORD，按需填写 AMAP_KEY、AMAP_SECURITY_CODE。HTTPS 站点设置 SECURE_COOKIE=true，使用宿主机反向代理转发到 http://127.0.0.1:8080，上传请求上限至少 24 MB。首次部署会显示 admin 的随机密码，请及时保存。重置密码可执行 `docker compose exec api node server/admin.ts --reset`。本地账户不会同步。
+
+更新时将新版包覆盖解压至原目录，保留 .env 和 backups，然后执行 `bash update.sh`。仅修改 .env 后也可执行此命令。脚本使用当前目录的代码，不自动拉取远端。构建成功后暂停 API，备份数据库和照片，再启动服务。backups 下含 complete 标记的目录包含 days.dump 和 photos.tar。备份失败时尝试恢复原 API 并终止更新。新版本启动失败不会自动回滚。请定期将备份和 .env 分别安全保存到异地，并检查磁盘空间。不要对有数据的部署执行 down -v。
 
 ## 结构和接口
 
